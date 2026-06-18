@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}上传图片 — 百度AI图片管理{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <h4 class="mb-4"><i class="bi bi-cloud-upload me-2 text-primary"></i>上传图片</h4>
+                <p class="text-muted small">上传后系统将自动调用百度AI进行图像识别分析</p>
+
+                <form method="post" enctype="multipart/form-data" id="uploadForm">
+                    <!-- 上传区域 -->
+                    <div class="upload-zone mb-4" onclick="document.getElementById('imageInput').click()" id="dropZone">
+                        <i class="bi bi-image" style="font-size: 3rem; color: #9ca3af;"></i>
+                        <p class="mt-3 mb-1 fw-bold">点击选择或拖拽图片到此处</p>
+                        <p class="text-muted small">支持 JPG / PNG / GIF / WebP / BMP</p>
+                        <input type="file" name="image" id="imageInput" accept="image/*" style="display:none" required>
+                    </div>
+
+                    <!-- 预览 -->
+                    <div class="text-center mb-4 d-none" id="previewContainer">
+                        <img id="preview" class="preview-img img-fluid" alt="预览">
+                        <p class="text-muted small mt-2" id="previewName"></p>
+                    </div>
+
+                    <!-- 备注 -->
+                    <div class="mb-4">
+                        <label class="form-label">备注（可选）</label>
+                        <textarea name="description" class="form-control" rows="2"
+                            placeholder="给这张图片加一个描述..."></textarea>
+                    </div>
+
+                    <!-- 提交 -->
+                    <button type="submit" class="btn btn-primary w-100" id="submitBtn" disabled>
+                        <i class="bi bi-upload me-1"></i>上传并识别
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 支持的识别类型 -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h6 class="text-muted mb-3"><i class="bi bi-cpu me-2"></i>AI 识别能力</h6>
+                <div class="row g-2 small text-muted">
+                    <div class="col-6"><span class="badge bg-light text-dark me-1">🐱</span> 动物识别</div>
+                    <div class="col-6"><span class="badge bg-light text-dark me-1">🌿</span> 植物识别</div>
+                    <div class="col-6"><span class="badge bg-light text-dark me-1">🚗</span> 交通工具</div>
+                    <div class="col-6"><span class="badge bg-light text-dark me-1">🍔</span> 食物菜品</div>
+                    <div class="col-6"><span class="badge bg-light text-dark me-1">🏷️</span> 商品物品</div>
+                    <div class="col-6"><span class="badge bg-light text-dark me-1">🏞️</span> 场景地标</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const imageInput = document.getElementById('imageInput');
+const dropZone = document.getElementById('dropZone');
+const previewContainer = document.getElementById('previewContainer');
+const previewImg = document.getElementById('preview');
+const previewName = document.getElementById('previewName');
+const submitBtn = document.getElementById('submitBtn');
+
+imageInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            previewImg.src = ev.target.result;
+            previewContainer.classList.remove('d-none');
+            previewName.textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+            submitBtn.disabled = false;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// 拖拽支持
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = '#4f46e5'; });
+dropZone.addEventListener('dragleave', e => { e.preventDefault(); dropZone.style.borderColor = '#d1d5db'; });
+dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.style.borderColor = '#d1d5db';
+    imageInput.files = e.dataTransfer.files;
+    imageInput.dispatchEvent(new Event('change'));
+});
+</script>
+{% endblock %}
